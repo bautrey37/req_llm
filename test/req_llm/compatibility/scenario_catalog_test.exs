@@ -37,6 +37,7 @@ defmodule ReqLLM.Compatibility.ScenarioCatalogTest do
     "multimodal_tool_result" => ~w(multimodal_tool_result),
     "web_search" => ~w(web_search_basic web_search_streaming x_search_streaming),
     "web_fetch" => ~w(web_fetch_basic),
+    "server_side_fallback" => ~w(server_side_fallback_default),
     "logprobs" => ~w(logprobs_non_streaming),
     "request_metadata" => ~w(labels_basic),
     "tool_id_compat" =>
@@ -57,7 +58,7 @@ defmodule ReqLLM.Compatibility.ScenarioCatalogTest do
     test "represents every scenario once" do
       scenario_ids = Enum.map(ScenarioCatalog.scenarios(), & &1.id)
 
-      assert length(scenario_ids) == 57
+      assert length(scenario_ids) == 58
       assert length(scenario_ids) == MapSet.size(MapSet.new(scenario_ids))
     end
 

@@ -106,6 +106,12 @@ ReqLLM.generate_text(
 - **Purpose**: Request metadata for tracking
 - **Example**: `provider_options: [anthropic_metadata: %{user_id: "123"}]`
 
+### `anthropic_fallbacks`
+
+- **Type**: `"default"` or a list of maps such as `[%{model: "claude-opus-4-8"}]`
+- **Purpose**: When a safety classifier declines a request, the API retries it on another model instead of returning a refusal. With `"default"`, Anthropic picks the fallback model by refusal category. Adds the `server-side-fallback-2026-07-01` beta header. In beta on the Claude API; not supported on the Message Batches API. See [Server-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback#server-side-fallback) for the models that support it.
+- **Example**: `provider_options: [anthropic_fallbacks: "default"]`
+
 ### `thinking`
 
 - **Type**: Map

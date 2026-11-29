@@ -376,6 +376,49 @@ defmodule ReqLLM.Providers.Anthropic.RequestEncodingTest do
     end
   end
 
+  describe "prepare_request - anthropic_fallbacks" do
+    test "sends fallbacks: \"default\" with the server-side fallback beta" do
+      {:ok, schema} = ReqLLM.Schema.compile(name: [type: :string, required: true])
+
+      {:ok, request} =
+        Anthropic.prepare_request(:object, "anthropic:claude-opus-4-8", "Generate",
+          api_key: "test-key",
+          compiled_schema: schema,
+          provider_options: [anthropic_fallbacks: "default"]
+        )
+
+      body = request |> Anthropic.encode_body() |> ReqLLM.Test.Helpers.json_body()
+
+      assert body["fallbacks"] == "default"
+      assert request.headers["anthropic-beta"] == ["server-side-fallback-2026-07-01"]
+    end
+
+    test "sends a list of fallback models" do
+      {:ok, request} =
+        Anthropic.prepare_request(:chat, "anthropic:claude-opus-4-8", "Hello",
+          api_key: "test-key",
+          provider_options: [anthropic_fallbacks: [%{model: "claude-opus-4-7"}]]
+        )
+
+      body = request |> Anthropic.encode_body() |> ReqLLM.Test.Helpers.json_body()
+
+      assert body["fallbacks"] == [%{"model" => "claude-opus-4-7"}]
+      assert request.headers["anthropic-beta"] == ["server-side-fallback-2026-07-01"]
+    end
+
+    test "sends neither the field nor the beta without the option" do
+      {:ok, request} =
+        Anthropic.prepare_request(:chat, "anthropic:claude-opus-4-8", "Hello",
+          api_key: "test-key"
+        )
+
+      body = request |> Anthropic.encode_body() |> ReqLLM.Test.Helpers.json_body()
+
+      refute Map.has_key?(body, "fallbacks")
+      refute Map.has_key?(request.headers, "anthropic-beta")
+    end
+  end
+
   describe "prepare_request(:object) - schema constraint stripping" do
     test "strips minimum constraint from pos_integer schema in json_schema mode" do
       {:ok, schema} =

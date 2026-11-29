@@ -84,6 +84,15 @@ defmodule ReqLLM.Providers.Anthropic do
       type: :map,
       doc: "Optional metadata to include with the request"
     ],
+    anthropic_fallbacks: [
+      type: {:or, [{:in, ["default"]}, {:list, :map}]},
+      doc: """
+      Retry a refused request on another model, server-side. Adds the
+      `server-side-fallback-2026-07-01` beta header.
+      - `"default"` - Anthropic picks the fallback model by refusal category
+      - a list of maps - the fallback models to try, e.g. `[%{model: "claude-opus-4-8"}]`
+      """
+    ],
     thinking: [
       type: :map,
       doc:
@@ -183,6 +192,7 @@ defmodule ReqLLM.Providers.Anthropic do
   @anthropic_beta_tools "tools-2024-05-16"
   @anthropic_beta_prompt_caching "prompt-caching-2024-07-31"
   @anthropic_beta_files_api "files-api-2025-04-14"
+  @anthropic_beta_server_side_fallback "server-side-fallback-2026-07-01"
   @claude_subscription_betas ["oauth-2025-04-20", "interleaved-thinking-2025-05-14"]
   @claude_subscription_x_app "claude-code"
   @claude_subscription_identity "You are a Claude agent, built on Anthropic's Claude Agent SDK."
@@ -964,6 +974,13 @@ defmodule ReqLLM.Providers.Anthropic do
         beta_features
       end
 
+    beta_features =
+      if has_fallbacks?(opts) do
+        [@anthropic_beta_server_side_fallback | beta_features]
+      else
+        beta_features
+      end
+
     Enum.uniq(beta_features)
   end
 
@@ -1010,6 +1027,14 @@ defmodule ReqLLM.Providers.Anthropic do
   @doc false
   def has_prompt_caching?(opts) do
     get_option(opts, :anthropic_prompt_cache, false) == true
+  end
+
+  defp has_fallbacks?(opts) do
+    provider_opts = get_option(opts, :provider_options, [])
+
+    not is_nil(
+      get_option(opts, :anthropic_fallbacks) || get_option(provider_opts, :anthropic_fallbacks)
+    )
   end
 
   defp has_files_api_reference?(opts) do
@@ -1240,6 +1265,7 @@ defmodule ReqLLM.Providers.Anthropic do
     body
     |> maybe_put(:top_k, request_options[:anthropic_top_k])
     |> maybe_put(:metadata, request_options[:anthropic_metadata])
+    |> maybe_put(:fallbacks, request_options[:anthropic_fallbacks])
   end
 
   defp maybe_add_tools(body, options) do

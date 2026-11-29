@@ -86,6 +86,7 @@ defmodule ReqLLM.Compatibility.ScenarioCatalog do
     %{id: "multimodal_tool_result", operation: :text},
     %{id: "web_search", operation: :text},
     %{id: "web_fetch", operation: :text},
+    %{id: "server_side_fallback", operation: :text},
     %{id: "logprobs", operation: :text},
     %{id: "request_metadata", operation: :text},
     %{id: "tool_id_compat", operation: :text},
@@ -343,6 +344,8 @@ defmodule ReqLLM.Compatibility.ScenarioCatalog do
                        requirements: [:web_fetch],
                        applicability: :focused,
                        providers: [:anthropic]},
+                      {"server_side_fallback_default", "server_side_fallback",
+                       applicability: :focused, providers: [:anthropic]},
                       {"logprobs_non_streaming", "logprobs",
                        output_modalities: [:text, :token_logprobs],
                        requirements: [:logprobs],
@@ -539,6 +542,11 @@ defmodule ReqLLM.Compatibility.ScenarioCatalog do
       provider: :anthropic,
       scenario: "web_fetch_basic",
       test_file: "test/coverage/anthropic/web_fetch_test.exs"
+    },
+    %{
+      provider: :anthropic,
+      scenario: "server_side_fallback_default",
+      test_file: "test/coverage/anthropic/server_side_fallback_test.exs"
     },
     %{
       provider: :anthropic,
